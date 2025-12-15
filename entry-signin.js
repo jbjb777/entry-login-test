@@ -4,10 +4,17 @@
       credentials: 'include'
     });
 
+    const contentType = res.headers.get('content-type') || '';
+
+    // 🔴 JSON이 아니면 (로그인 안 됐거나 실패)
+    if (!contentType.includes('application/json')) {
+      throw new Error('엔트리에 로그인되지 않았습니다');
+    }
+
     const user = await res.json();
 
     if (!user || !user.id) {
-      throw new Error('로그인 정보 없음');
+      throw new Error('사용자 정보 없음');
     }
 
     window.opener?.postMessage({
