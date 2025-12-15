@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>엔트리 연동 로그인</title>
+<style>
+body { font-family: sans-serif; padding: 40px }
+button { padding: 12px 20px; font-size: 16px }
+</style>
+</head>
+<body>
+
+
+<h1>엔트리 로그인 테스트</h1>
+<button id="loginBtn">엔트리로 로그인</button>
+
+
+<pre id="result"></pre>
+
+
+<script>
+const resultEl = document.getElementById('result');
+
+
+document.getElementById('loginBtn').onclick = () => {
+const callbackJs = `${location.origin}/entry-signin.js`;
+
+
+// ⚠️ 중요: javascript:import("...") 전체를 encode
+const cb = `javascript:import(\"${callbackJs}\")`;
+const url = `https://playentry.org/signin?cb=${encodeURIComponent(cb)}`;
+
+
+window.open(url, 'entryLogin', 'width=520,height=720');
+};
+
+
+// Entry → 부모 메시지 수신
+window.addEventListener('message', (event) => {
+if (event.origin !== 'https://playentry.org') return;
+
+
+if (event.data?.type === 'ENTRY_LOGIN_SUCCESS') {
+resultEl.textContent = JSON.stringify(event.data.user, null, 2);
+localStorage.setItem('entryUser', JSON.stringify(event.data.user));
+}
+
+
+if (event.data?.type === 'ENTRY_LOGIN_ERROR') {
+alert(event.data.error);
+}
+});
+</script>
+
+
+</body>
+</html>
